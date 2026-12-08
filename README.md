@@ -12,31 +12,25 @@ Forest structure is a fundamental characteristic of plant communities and plays 
 
 _Seeing the Trees for the Forest_ provides an accessible interface for exploring forest structure without requiring users to directly manipulate raw LiDAR datasets. This allows users to investigate the question: How do LiDAR-derived measurements of vertical forest structure vary across ecosystems with different vegetation types and climatic conditions?
 
-## Methods
-There are many different approaches for estimating forest structure from LiDAR, but for this app we focus on relative height (RHn), as it is applicable to both spaceborne and airborne platforms and has demonstrated relation to biomass and canopy volume (Lefsky 2002). RHn are defined as the distance between the elevations of detected ground return and the n% accumulated waveform energy, where n ranges from 1 to 100 (Duncanson et al., 2020).
-
-For this application, three analogous RH metrics are calculated directly from the distribution of height-normalized discrete LiDAR returns:
-
-- **RH25**: Height below which 25% of returns occur.
-
-- **RH50**: Height below which 50% of returns occur.
-
-- **RH98**: Height below which 98% of returns occur.
-
-Users can explore how these measurements change when restricting the vertical range of the point cloud.
-
-### Example plot of RH 25, 50, & 98
-![RH fig](./figures/BART.png)
-
 ## Features
+The app allows users to compare the following features across three unique forest types: old growth deciduous, mixed pine, and longleaf pine savanna.
 
-- **Interactive 3D visualization:** Explore LiDAR point clouds through rotation, zooming, and panning.
-- **Forest selection:** Compare three distinct forest ecosystems: old growth deciduous, mixed pine, and longleaf pine savanna.
-- **Point cloud visualization:** Color LiDAR returns by RGB, classification, or height.
-- **Height filtering:** Interactively restrict the vertical range of displayed returns.
-- **Vertical return-density profiles:** Examine the vertical distribution of LiDAR returns and associated RH metrics.
-- **Site comparison:** Compare RH25, RH50, and RH98 across the three forest types.
+**Forest Composition & Demography**
+- Site-level taxonomy: Examine dominant species and growth forms.
+- Stem diameter and vegetation height: Explore structure from field-collected measurements of stem diameter and plant maximum height.
+  
+**Point Cloud Visualization**
+- Interactive 3D point clouds: Explore LiDAR point clouds through rotation, zooming, and panning.
+- Point cloud visualization: Color LiDAR returns by RGB, classification, or height.
 
+**Relative Height Metrics**
+- Vertical return-density profiles: Examine the vertical distribution of LiDAR returns and associated RH metrics.
+- Height filtering: Interactively restrict the vertical range of displayed returns to see how it impacts RH.
+
+**Top of Canopy Metrics**
+- Canopy height models: Look at sites canopy height models and how they change by augmenting horizontal grid.
+- Individual tree segmentation: Segment canopy height models into individual trees using K-means clustering.
+  
 # Repository Structure
 ```
 weblidar-forest-structure/
@@ -72,10 +66,9 @@ Launch the application
 streamlit run app.py
 ```
 
-![App Demo](./assets/app-demo.gif)
-
 # Data Access
 
+### LiDAR 
 Airborne discrete-return LiDAR data were obtained from the National Ecological Observatory Network (NEON). The application uses approximately 50 × 50 m subsets from three NEON sites:
 
 | Site | Location | Forest type | Year of Acquisition |
@@ -91,6 +84,15 @@ The original NEON LiDAR datasets can be accessed through the [NEON Data Portal](
 A representative preprocessing workflow is provided in `notebooks/preprocessing.R`. This script demonstrates cropping, noise filtering, height normalization, and percentile-based filtering using a classified LiDAR tile from TALL.
 
 The original source tile must be downloaded separately to reproduce the preprocessing example.
+
+### Vegetation Inventories
+
+Field-based vegetation measurements were obtained from the NEON Vegetation Structure data product (DP1.10098.001) for the same three sites. All available sampling months from 2025 were downloaded using the NEON API and consolidated into a single dataset containing taxonomic information, growth form, vegetation status, stem diameter, and plant height.
+
+The processed vegetation inventory and sampling plot locations are included as CSV files in the `data/processed/vegetation/` directory.
+
+Original data: [NEON Vegetation Structure (DP1.10098.001)](https://data.neonscience.org/data-products/DP1.10098.001).
+
 
 # Limitations 
 As of now, this app is an exploratory visualization tool for examining forest structure, and derived metrics, across three distinct NEON sites. Users are unable to upload their own data for inference or export the derived metrics for use in analysis. 
