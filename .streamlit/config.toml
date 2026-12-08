@@ -4,9 +4,9 @@ base = "light"
 backgroundColor = "#e1f7d3"
 
 # The background color for the sidebar and widgets
-secondaryBackgroundColor = "#1a5c3a"
+secondaryBackgroundColor = "#abc581"
 
 # Optional: Text and accent colors to ensure high contrast
-textColor = "#084b0d"
-primaryColor = "#6b9463"
+textColor = "#0d330e"
+primaryColor = "#336417"
 font = "monospace"
