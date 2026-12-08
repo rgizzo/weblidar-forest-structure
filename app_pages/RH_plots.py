@@ -34,7 +34,7 @@ Three analogous RH metrics are calculated directly from the distribution of heig
 
 This gives us an estimate of the heights in which a volume of vegetation fall below. 
 
-### **Explore each sites relative height distributions below**
+**Explore each sites relative height distributions below**
 """
 )
 
@@ -323,4 +323,12 @@ with right:
         use_container_width=True,
         hide_index=True
     )
-  
+
+st.subheader("Limitations and Considerations")
+
+st.markdown("""
+RH is a metric typically derived from full waveform data. The calculation of 
+RH metrics using discretized data can potentially induce error depending on the 
+LiDAR sensors specification; differences in scan angle, point density, and return 
+classification can influence the vertical distribution of LiDAR returns. Users 
+should use caution when interpreting the results of this data. """)

@@ -35,7 +35,7 @@ st.markdown("""
     height, canopy cover, gap formation, and the __arrangement 
     of individual tree crowns__.
     
-    ### Explore site canopy heights and tree crown segmnettaion below.
+    **Explore site canopy heights and tree crown segmnettaion below.
 """)
 
 left, right = st.columns([0.85, 4], gap="medium")

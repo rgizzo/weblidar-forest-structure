@@ -30,7 +30,7 @@ recording the location and intensity of reflected energy. The resulting point cl
 about the vertical and horizontal arrangement of vegetation, from the forest floor to the upper canopy.
 Let's examine height normalized (ground elevation = 0) point clouds from each site. Each point cloud is 50 x 50 m. 
 
-### Explore each site's LiDAR point cloud below by adjusting the displayed height return and coloring the returns by their height, classification, or RGB values. 
+Explore each site's LiDAR point cloud below by adjusting the displayed height return and coloring the returns by their height, classification, or RGB values. 
 """
 )
 
