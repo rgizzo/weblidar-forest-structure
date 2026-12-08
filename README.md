@@ -95,9 +95,7 @@ Original data: [NEON Vegetation Structure (DP1.10098.001)](https://data.neonscie
 
 
 # Limitations 
-As of now, this app is an exploratory visualization tool for examining forest structure, and derived metrics, across three distinct NEON sites. Users are unable to upload their own data for inference or export the derived metrics for use in analysis. 
-
-RH is a metric typically derived from full waveform data. The calculation of RH metrics using discretized data can potentially induce error depending on the LiDAR sensors specification; differences in scan angle, point density, and return classification can influence the vertical distribution of LiDAR returns. Users should use caution when interpreting the results of this data. 
+As of now, this app is an exploratory visualization tool for examining forest structure, and derived metrics, across three distinct NEON sites. Users are unable to upload their own data for inference or export the derived metrics for use in analysis. See app pages for detailed limitations for each metric. 
 
 # Acknowledgements 
 This material is based in part upon work supported by the National Ecological Observatory Network (NEON), a program sponsored by the U.S. National Science Foundation (NSF) and operated under cooperative agreement by Battelle.
