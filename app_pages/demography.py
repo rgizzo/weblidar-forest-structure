@@ -32,7 +32,7 @@ st.markdown("""
     of forest communities. Together, these measurements provide a 
     more comprehensive understanding of forest ecosystems.
 
- **Explore vegetation structure and composition across the three forest sites using field measurements collected by the National Ecological Observatory Network (NEON) in 2025.
+ __Explore vegetation structure and composition across the three forest sites using field measurements collected by the National Ecological Observatory Network (NEON) in 2025.__
 """)
 
 

@@ -34,7 +34,7 @@ Three analogous RH metrics are calculated directly from the distribution of heig
 
 This gives us an estimate of the heights in which a volume of vegetation fall below. 
 
-**Explore each sites relative height distributions below**
+__Explore each sites relative height distributions below__
 """
 )
 
