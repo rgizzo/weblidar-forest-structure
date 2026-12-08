@@ -33,11 +33,11 @@ st.markdown("""
     two-dimensional representation of the upper canopy surface. 
     These models allow us to explore horizontal patterns in canopy 
     height, canopy cover, gap formation, and the arrangement 
-    of individual tree crowns. The segementation of inidvidual trees can be 
+    of individual tree crowns. The __segementation of individual trees__ can be 
     accomplished by using the local maxima calculated from the CHM, and applying
     K-means clustering at variable windoes to extract the tree top pixels of 
-    interest (Mu et al., 2020; Morsdorf et al., 2004)
-    
+    interest (Morsdorf et al., 2004; Mu et al., 2020)
+
     __Explore site canopy heights and tree crown segmentation below.__
 """)
 
@@ -161,8 +161,6 @@ with right:
         step=0.5
     )
 
-    n_clusters = None
-
 
 #--------------------------------------------------
 # Generate canopy height model
@@ -285,9 +283,7 @@ def segment_trees(
     chm,
     min_height,
     resolution,
-    cluster_mode,
-    window_size,
-    n_clusters
+    window_size
 ):
 
     # Identify canopy cells
@@ -316,7 +312,7 @@ def segment_trees(
         (rows + 0.5) * resolution
     ))
 
-    # Initialize K-means using detected treetops
+    # Detect potential treetops
     treetops = detect_treetops(
         chm,
         min_height,
@@ -324,8 +320,10 @@ def segment_trees(
         resolution
     )
 
+    # Set K equal to the number of detected treetops
     n_clusters = len(treetops)
 
+    # Check for empty treetop array
     if n_clusters == 0:
 
         return (
@@ -340,6 +338,7 @@ def segment_trees(
         (treetops[:, 0] + 0.5) * resolution
     ))
 
+    # Initialize K-means using detected treetops
     model = KMeans(
         n_clusters=n_clusters,
         init=initial_centers,
@@ -369,9 +368,7 @@ def process_forest(
     resolution,
     smoothing,
     min_height,
-    cluster_mode,
-    window_size,
-    n_clusters
+    window_size
 ):
 
     chm, x_coords, y_coords = create_chm(
@@ -389,9 +386,7 @@ def process_forest(
         chm_smooth,
         min_height,
         resolution,
-        cluster_mode,
-        window_size,
-        n_clusters
+        window_size
     )
 
     return (
@@ -418,8 +413,7 @@ def process_forest(
     resolution,
     smoothing,
     min_height,
-    window_size,
-    n_clusters
+    window_size
 )
 
 
@@ -455,7 +449,11 @@ fig_chm.update_layout(
     template="plotly_white",
     paper_bgcolor="white",
     plot_bgcolor="white",
-    font=dict(family="Arial", size=14, color="black"),
+    font=dict(
+        family="Arial",
+        size=14,
+        color="black"
+    ),
     xaxis_title="Distance (m)",
     yaxis_title="Distance (m)",
     height=550,
@@ -553,7 +551,10 @@ if len(centers) > 0:
                 color="white",
                 size=8,
                 symbol="x",
-                line=dict(color="black", width=1)
+                line=dict(
+                    color="black",
+                    width=1
+                )
             )
         )
     )
@@ -563,7 +564,11 @@ fig_seg.update_layout(
     template="plotly_white",
     paper_bgcolor="white",
     plot_bgcolor="white",
-    font=dict(family="Arial", size=14, color="black"),
+    font=dict(
+        family="Arial",
+        size=14,
+        color="black"
+    ),
     xaxis_title="Distance (m)",
     yaxis_title="Distance (m)",
     height=550,
@@ -625,16 +630,16 @@ with right:
             the squared distances between observations and their 
             respective cluster centroids. Here, K-means is applied 
             to the spatial coordinates of canopy pixels to approximate 
-            individual tree crowns. Detected treetops can be used 
-            to initialize cluster centroids, or the number of 
-            clusters can be specified manually.
+            individual tree crowns. Local maxima detected from the 
+            smoothed canopy height model are used to initialize 
+            cluster centroids, and the number of detected treetops 
+            determines the number of clusters.
         """)
 
         st.caption("""
-            Red points represent initial treetop locations when 
-            treetop initialization is selected, white crosses 
-            represent final K-means centroids, and white boundaries 
-            represent canopy clusters.
+            Red points represent initially detected treetops, 
+            white crosses represent final K-means centroids, 
+            and white boundaries represent canopy clusters.
         """)
 
 
@@ -659,8 +664,7 @@ for forest_name, filepath in forest_files.items():
         resolution,
         smoothing,
         min_height,
-        window_size,
-        n_clusters
+        window_size
     )
 
     # Identify valid CHM cells
@@ -703,6 +707,7 @@ for forest_name, filepath in forest_files.items():
 
     crown_areas = crown_areas[crown_areas > 0]
 
+    # Calculate mean cluster area
     if len(crown_areas) > 0:
 
         mean_crown_area = np.mean(crown_areas)
