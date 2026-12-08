@@ -32,8 +32,11 @@ st.markdown("""
     of forest structure, __canopy height models__ (CHMs) provide a 
     two-dimensional representation of the upper canopy surface. 
     These models allow us to explore horizontal patterns in canopy 
-    height, canopy cover, gap formation, and the __arrangement 
-    of individual tree crowns__.
+    height, canopy cover, gap formation, and the arrangement 
+    of individual tree crowns. The segementation of inidvidual trees can be 
+    accomplished by using the local maxima calculated from the CHM, and applying
+    K-means clustering at variable windoes to extract the tree top pixels of 
+    interest (Mu et al., 2020; Morsdorf et al., 2004)
     
     __Explore site canopy heights and tree crown segmentation below.__
 """)
@@ -150,35 +153,15 @@ with right:
             step=1.0
         )
 
-    cluster_mode = st.radio(
-        "K-means Initialization:",
-        ["Detected Treetops", "Manual K"],
-        horizontal=True
+    window_size = st.slider(
+        "Treetop Window Size (m)",
+        min_value=1.0,
+        max_value=10.0,
+        value=3.0,
+        step=0.5
     )
 
-    if cluster_mode == "Detected Treetops":
-
-        window_size = st.slider(
-            "Treetop Window Size (m)",
-            min_value=1.0,
-            max_value=10.0,
-            value=3.0,
-            step=0.5
-        )
-
-        n_clusters = None
-
-    else:
-
-        n_clusters = st.slider(
-            "Number of Clusters (K)",
-            min_value=1,
-            max_value=200,
-            value=30,
-            step=1
-        )
-
-        window_size = None
+    n_clusters = None
 
 
 #--------------------------------------------------
@@ -334,51 +317,35 @@ def segment_trees(
     ))
 
     # Initialize K-means using detected treetops
-    if cluster_mode == "Detected Treetops":
+    treetops = detect_treetops(
+        chm,
+        min_height,
+        window_size,
+        resolution
+    )
 
-        treetops = detect_treetops(
-            chm,
-            min_height,
-            window_size,
-            resolution
+    n_clusters = len(treetops)
+
+    if n_clusters == 0:
+
+        return (
+            segments,
+            np.empty((0, 2)),
+            treetops
         )
 
-        n_clusters = len(treetops)
+    # Convert treetop locations to spatial coordinates
+    initial_centers = np.column_stack((
+        (treetops[:, 1] + 0.5) * resolution,
+        (treetops[:, 0] + 0.5) * resolution
+    ))
 
-        if n_clusters == 0:
-
-            return (
-                segments,
-                np.empty((0, 2)),
-                treetops
-            )
-
-        # Convert treetop locations to spatial coordinates
-        initial_centers = np.column_stack((
-            (treetops[:, 1] + 0.5) * resolution,
-            (treetops[:, 0] + 0.5) * resolution
-        ))
-
-        model = KMeans(
-            n_clusters=n_clusters,
-            init=initial_centers,
-            n_init=1,
-            random_state=42
-        )
-
-    # Initialize K-means using manually selected K
-    else:
-
-        treetops = np.empty((0, 2), dtype=int)
-
-        n_clusters = min(n_clusters, len(X))
-
-        model = KMeans(
-            n_clusters=n_clusters,
-            init="k-means++",
-            n_init=10,
-            random_state=42
-        )
+    model = KMeans(
+        n_clusters=n_clusters,
+        init=initial_centers,
+        n_init=1,
+        random_state=42
+    )
 
     # Fit K-means model
     labels = model.fit_predict(X)
@@ -451,7 +418,6 @@ def process_forest(
     resolution,
     smoothing,
     min_height,
-    cluster_mode,
     window_size,
     n_clusters
 )
@@ -693,7 +659,6 @@ for forest_name, filepath in forest_files.items():
         resolution,
         smoothing,
         min_height,
-        cluster_mode,
         window_size,
         n_clusters
     )
